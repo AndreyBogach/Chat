@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Andrii Bohach - Senior .NET Developer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --text-color: #333;
+            --text-light: #666;
+            --bg-light: #f8f9fa;
+            --border-color: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: #e8e8e8;
+        }
+
+        .cv-container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: #fff;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        /* Header Section */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            color: #fff;
+            padding: 50px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-family: 'Roboto', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .header-left .title {
+            font-size: 18px;
+            font-weight: 300;
+            color: var(--secondary-color);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .contact-item svg {
+            width: 16px;
+            height: 16px;
+            margin-left: 10px;
+            fill: var(--secondary-color);
+        }
+
+        .contact-item a {
+            color: #fff;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .contact-item a:hover {
+            color: var(--secondary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+        }
+
+        .left-column {
+            padding: 40px 50px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .right-column {
+            padding: 40px 30px;
+            background: var(--bg-light);
+        }
+
+        /* Section Styling */
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-family: 'Roboto', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary-color);
+            display: inline-block;
+        }
+
+        /* Professional Summary */
+        .summary {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-light);
+            text-align: justify;
+        }
+
+        /* Experience */
+        .experience-item {
+            margin-bottom: 30px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .experience-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+        }
+
+        .experience-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 3px;
+            top: 20px;
+            width: 2px;
+            height: calc(100% + 10px);
+            background: var(--border-color);
+        }
+
+        .experience-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .job-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--primary-color);
+        }
+
+        .date-range {
+            font-size: 12px;
+            color: #fff;
+            background: var(--secondary-color);
+            padding: 3px 12px;
+            border-radius: 15px;
+            font-weight: 500;
+        }
+
+        .company-name {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .job-description {
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text-color);
+        }
+
+        .tech-stack {
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .tech-stack strong {
+            color: var(--primary-color);
+        }
+
+        .tech-stack span {
+            display: inline-block;
+            background: #e8f4fc;
+            color: var(--secondary-color);
+            padding: 2px 8px;
+            border-radius: 3px;
+            margin: 2px 3px 2px 0;
+            font-size: 11px;
+        }
+
+        /* Right Column Sections */
+        .right-section {
+            margin-bottom: 30px;
+        }
+
+        .right-section-title {
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        /* Skills */
+        .skill-category {
+            margin-bottom: 15px;
+        }
+
+        .skill-category-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .skill-tag {
+            background: #fff;
+            color: var(--text-color);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .skill-tag:hover {
+            background: var(--secondary-color);
+            color: #fff;
+            border-color: var(--secondary-color);
+        }
+
+        .skill-tag.highlight {
+            background: var(--secondary-color);
+            color: #fff;
+            border-color: var(--secondary-color);
+        }
+
+        /* Languages */
+        .language-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .language-level {
+            display: flex;
+            gap: 3px;
+        }
+
+        .level-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border-color);
+        }
+
+        .level-dot.filled {
+            background: var(--secondary-color);
+        }
+
+        /* Education */
+        .education-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .education-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .education-year {
+            font-size: 11px;
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .education-degree {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 3px;
+        }
+
+        .education-school {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Personal Traits */
+        .trait-list {
+            list-style: none;
+        }
+
+        .trait-list li {
+            font-size: 12px;
+            margin-bottom: 8px;
+            padding-left: 18px;
+            position: relative;
+            color: var(--text-light);
+        }
+
+        .trait-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary-color);
+            color: #fff;
+            text-align: center;
+            padding: 15px;
+            font-size: 11px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: #fff;
+            }
+
+            .cv-container {
+                margin: 0;
+                box-shadow: none;
+            }
+
+            .skill-tag:hover {
+                background: #fff;
+                color: var(--text-color);
+                border-color: var(--border-color);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                padding: 30px;
+            }
+
+            .header-right {
+                text-align: center;
+                margin-top: 20px;
+            }
+
+            .contact-item {
+                justify-content: center;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .left-column {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cv-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>ANDRII BOHACH</h1>
+                <div class="title">Senior .NET Developer</div>
+            </div>
+            <div class="header-right">
+                <div class="contact-item">
+                    <span>+38 097-657-98-27</span>
+                    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                </div>
+                <div class="contact-item">
+                    <a href="mailto:boga4.andrey@gmail.com">boga4.andrey@gmail.com</a>
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                </div>
+                <div class="contact-item">
+                    <span>Ukraine</span>
+                    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Column -->
+            <div class="left-column">
+                <!-- Professional Summary -->
+                <section class="section">
+                    <h2 class="section-title">Professional Summary</h2>
+                    <p class="summary">
+                        Results-driven .NET Developer with <strong>9+ years of comprehensive experience</strong> in designing, developing, and maintaining enterprise-level applications. Proven expertise in full-stack development using modern Microsoft technologies including ASP.NET Core, Entity Framework, and Azure cloud services. Strong track record in healthcare analytics, financial services, and IoT platforms. Passionate about writing clean, maintainable code and implementing best practices in software architecture.
+                    </p>
+                </section>
+
+                <!-- Professional Experience -->
+                <section class="section">
+                    <h2 class="section-title">Professional Experience</h2>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <span class="job-title">Middle .NET Engineer</span>
+                            <span class="date-range">Dec 2019 - 2023</span>
+                        </div>
+                        <div class="company-name">MedeAnalytics Inc. — Healthcare Analytics</div>
+                        <p class="job-description">
+                            Contributed to the development of cutting-edge healthcare analytics solutions, enabling organizations to make data-driven decisions. Responsible for both back-end and front-end development, working closely with cross-functional teams to deliver high-quality software products.
+                        </p>
+                        <div class="tech-stack">
+                            <span>ASP.NET MVC</span>
+                            <span>.NET Core</span>
+                            <span>AngularJS</span>
+                            <span>Angular 5</span>
+                            <span>Visual Studio 2019</span>
+                        </div>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <span class="job-title">Middle .NET Engineer</span>
+                            <span class="date-range">May 2019 - Dec 2019</span>
+                        </div>
+                        <div class="company-name">MyCredit — Financial Services</div>
+                        <p class="job-description">
+                            Developed and maintained financial service applications with focus on security, reliability, and performance. Implemented back-end services and front-end interfaces for credit management systems.
+                        </p>
+                        <div class="tech-stack">
+                            <span>ASP.NET MVC</span>
+                            <span>.NET Core</span>
+                            <span>SQL Server</span>
+                            <span>Visual Studio 2017</span>
+                        </div>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <span class="job-title">.NET Engineer</span>
+                            <span class="date-range">Nov 2017 - May 2019</span>
+                        </div>
+                        <div class="company-name">Telescope Services AB — Lund, Sweden (Remote)</div>
+                        <p class="job-description">
+                            Developed Open Metering's cloud-based IoT platform for Individual Metering and Charging (IMC). Built a highly scalable collection of services designed to handle millions of reporting meters and sensors. Implemented automatic data analysis and invoice generation features.
+                        </p>
+                        <div class="tech-stack">
+                            <span>Azure</span>
+                            <span>Azure SQL</span>
+                            <span>Table Storage</span>
+                            <span>Blob Storage</span>
+                            <span>Azure Queues</span>
+                            <span>Serverless</span>
+                        </div>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <span class="job-title">.NET Engineer</span>
+                            <span class="date-range">Aug 2016 - Nov 2017</span>
+                        </div>
+                        <div class="company-name">Techniserv-IT — Smart Electronic Archive</div>
+                        <p class="job-description">
+                            Developed TS-ELDAx, a universal archiving platform for trusted and electronic documents. Ensured compliance with EU regulations for document management, saving, and secure disposal.
+                        </p>
+                        <div class="tech-stack">
+                            <span>ASP.NET MVC</span>
+                            <span>SQL Server</span>
+                            <span>JavaScript</span>
+                        </div>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <span class="job-title">.NET Engineer</span>
+                            <span class="date-range">Sep 2015 - Aug 2016</span>
+                        </div>
+                        <div class="company-name">AppsUA — Social Network Platform</div>
+                        <p class="job-description">
+                            Built a social network application facilitating communication between customers and development teams. Developed RESTful APIs for mobile app integration and implemented email notification systems.
+                        </p>
+                        <div class="tech-stack">
+                            <span>Web API</span>
+                            <span>Azure Storage</span>
+                            <span>ASP.NET MVC</span>
+                            <span>SQL Server</span>
+                        </div>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
+                            <span class="job-title">.NET Engineer</span>
+                            <span class="date-range">Feb 2014 - Aug 2015</span>
+                        </div>
+                        <div class="company-name">NTC «Vuglets»</div>
+                        <p class="job-description">
+                            Developed software solutions for laboratory equipment. Configured and customized CRM systems using bpm Terrasoft platform.
+                        </p>
+                        <div class="tech-stack">
+                            <span>C#</span>
+                            <span>.NET</span>
+                            <span>bpm Terrasoft</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-column">
+                <!-- Technical Skills -->
+                <div class="right-section">
+                    <h3 class="right-section-title">Technical Skills</h3>
+                    
+                    <div class="skill-category">
+                        <div class="skill-category-title">Backend</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag highlight">C#</span>
+                            <span class="skill-tag highlight">.NET Core</span>
+                            <span class="skill-tag highlight">ASP.NET MVC</span>
+                            <span class="skill-tag">Web API</span>
+                            <span class="skill-tag">Entity Framework</span>
+                            <span class="skill-tag">ADO.NET</span>
+                            <span class="skill-tag">LINQ</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <div class="skill-category-title">Frontend</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Angular</span>
+                            <span class="skill-tag">TypeScript</span>
+                            <span class="skill-tag">JavaScript</span>
+                            <span class="skill-tag">jQuery</span>
+                            <span class="skill-tag">HTML5</span>
+                            <span class="skill-tag">CSS3</span>
+                            <span class="skill-tag">Bootstrap</span>
+                            <span class="skill-tag">Kendo UI</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <div class="skill-category-title">Cloud & Database</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag highlight">Azure</span>
+                            <span class="skill-tag">Azure SQL</span>
+                            <span class="skill-tag">MS SQL Server</span>
+                            <span class="skill-tag">Blob Storage</span>
+                            <span class="skill-tag">Table Storage</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <div class="skill-category-title">Desktop & Mobile</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">WPF</span>
+                            <span class="skill-tag">WinForms</span>
+                            <span class="skill-tag">Xamarin</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <div class="skill-category-title">Tools & Practices</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Git</span>
+                            <span class="skill-tag">TFS</span>
+                            <span class="skill-tag">Unit Testing</span>
+                            <span class="skill-tag">Selenium</span>
+                            <span class="skill-tag">Agile/Scrum</span>
+                            <span class="skill-tag">OOP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Languages -->
+                <div class="right-section">
+                    <h3 class="right-section-title">Languages</h3>
+                    <div class="language-item">
+                        <span>Ukrainian</span>
+                        <div class="language-level">
+                            <span class="level-dot filled"></span>
+                            <span class="level-dot filled"></span>
+                            <span class="level-dot filled"></span>
+                            <span class="level-dot filled"></span>
+                            <span class="level-dot filled"></span>
+                        </div>
+                    </div>
+                    <div class="language-item">
+                        <span>English</span>
+                        <div class="language-level">
+                            <span class="level-dot filled"></span>
+                            <span class="level-dot filled"></span>
+                            <span class="level-dot filled"></span>
+                            <span class="level-dot"></span>
+                            <span class="level-dot"></span>
+                        </div>
+                    </div>
+                    <div class="language-item">
+                        <span>French</span>
+                        <div class="language-level">
+                            <span class="level-dot filled"></span>
+                            <span class="level-dot"></span>
+                            <span class="level-dot"></span>
+                            <span class="level-dot"></span>
+                            <span class="level-dot"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div class="right-section">
+                    <h3 class="right-section-title">Education</h3>
+                    
+                    <div class="education-item">
+                        <div class="education-year">2013 - 2014</div>
+                        <div class="education-degree">.NET Development</div>
+                        <div class="education-school">Private IT Courses</div>
+                    </div>
+                    
+                    <div class="education-item">
+                        <div class="education-year">2012</div>
+                        <div class="education-degree">Metrological Certification</div>
+                        <div class="education-school">Calibration & Measurement</div>
+                    </div>
+                    
+                    <div class="education-item">
+                        <div class="education-year">1999 - 2005</div>
+                        <div class="education-degree">Engineering Degree</div>
+                        <div class="education-school">National Technical University "Kharkiv Polytechnical Institute"</div>
+                    </div>
+                </div>
+
+                <!-- Key Strengths -->
+                <div class="right-section">
+                    <h3 class="right-section-title">Key Strengths</h3>
+                    <ul class="trait-list">
+                        <li>Detail-oriented & analytical</li>
+                        <li>Strong problem-solving skills</li>
+                        <li>Quick learner of new technologies</li>
+                        <li>Excellent team collaboration</li>
+                        <li>Clear verbal communication</li>
+                        <li>Dedicated & hardworking</li>
+                    </ul>
+                </div>
+
+                <!-- Interests -->
+                <div class="right-section">
+                    <h3 class="right-section-title">Interests</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Tourism</span>
+                        <span class="skill-tag">Cycling</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            References available upon request
+        </footer>
+    </div>
+</body>
+</html>
