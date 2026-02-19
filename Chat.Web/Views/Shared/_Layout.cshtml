@@ -1,4 +1,4 @@
-﻿@using Chat.Web.HtmlHelpers
+@using Chat.Web.HtmlHelpers
 
 @{
     var users = UsersHelper.Users(Html, User.Identity.Name.ToString());
@@ -49,6 +49,7 @@
                             <a href="#">My Account</a>
                             <ul class="dropdown-menu" aria-labelledby="dropdownMenu" style="display: none;">
                                 <li><a href="@Url.Action("Edit", "Settings", new { area = "" }, null)">Settings</a></li>
+                                <li><a href="@Url.Action("PictureToWord", "Settings", new { area = "" }, null)">Picture to Word</a></li>
                                 <li><a href="@Url.Action("LogOff", "Account", new { area = "" }, null)">Sign Out</a></li>
                             </ul>
                         </div>

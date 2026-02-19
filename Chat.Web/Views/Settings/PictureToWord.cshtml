@@ -1,0 +1,306 @@
+@{
+    ViewBag.Title = "Picture to Word";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <h2>Picture to Word</h2>
+        <p class="text-muted">
+            Upload an image, run OCR, then download a Word document (<code>.docx</code>) with the extracted text (and optionally the image).
+        </p>
+        <div class="alert alert-info">
+            Tip: this works well for scanned pages. For best results, use a sharp image and crop/rotate it before converting.
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="panel panel-default">
+            <div class="panel-heading"><strong>1) Upload</strong></div>
+            <div class="panel-body">
+                <div class="form-group">
+                    <input id="fileInput" type="file" accept="image/*" class="form-control" />
+                </div>
+                <div class="checkbox">
+                    <label>
+                        <input id="includeImage" type="checkbox" checked />
+                        Include image in the Word document
+                    </label>
+                </div>
+                <div class="btn-group" role="group" aria-label="Rotate">
+                    <button id="rotateLeft" type="button" class="btn btn-default" disabled>Rotate left</button>
+                    <button id="rotateRight" type="button" class="btn btn-default" disabled>Rotate right</button>
+                </div>
+                <hr />
+                <div style="border: 1px solid #eee; background: #fafafa; padding: 10px; text-align: center;">
+                    <canvas id="previewCanvas" style="max-width: 100%; height: auto;"></canvas>
+                    <div id="previewHint" class="text-muted" style="margin-top: 8px;">No image selected.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="panel panel-default">
+            <div class="panel-heading"><strong>2) OCR</strong></div>
+            <div class="panel-body">
+                <div class="btn-toolbar" style="margin-bottom: 10px;">
+                    <button id="runOcr" type="button" class="btn btn-primary" disabled>Run OCR</button>
+                    <button id="downloadDocx" type="button" class="btn btn-success" disabled>Download .docx</button>
+                </div>
+                <div class="progress" style="display:none;" id="progressWrap">
+                    <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%;">0%</div>
+                </div>
+                <div id="status" class="text-muted" style="margin-bottom: 10px;"></div>
+                <div class="form-group">
+                    <label for="ocrText">Extracted text</label>
+                    <textarea id="ocrText" class="form-control" rows="18" placeholder="OCR output will appear here..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://unpkg.com/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
+    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+    <script>
+        (function () {
+            var fileInput = document.getElementById("fileInput");
+            var includeImage = document.getElementById("includeImage");
+            var rotateLeft = document.getElementById("rotateLeft");
+            var rotateRight = document.getElementById("rotateRight");
+            var runOcr = document.getElementById("runOcr");
+            var downloadDocx = document.getElementById("downloadDocx");
+            var ocrText = document.getElementById("ocrText");
+            var status = document.getElementById("status");
+            var previewHint = document.getElementById("previewHint");
+            var previewCanvas = document.getElementById("previewCanvas");
+            var ctx = previewCanvas.getContext("2d");
+            var progressWrap = document.getElementById("progressWrap");
+            var progressBar = document.getElementById("progressBar");
+
+            var sourceImage = null; // HTMLImageElement
+            var currentAngle = 0; // degrees
+
+            function setBusy(isBusy) {
+                fileInput.disabled = isBusy;
+                rotateLeft.disabled = isBusy || !sourceImage;
+                rotateRight.disabled = isBusy || !sourceImage;
+                runOcr.disabled = isBusy || !sourceImage;
+                downloadDocx.disabled = isBusy || !(ocrText.value && ocrText.value.trim());
+            }
+
+            function setStatus(msg) {
+                status.textContent = msg || "";
+            }
+
+            function setProgress(pct) {
+                if (pct == null) {
+                    progressWrap.style.display = "none";
+                    progressBar.style.width = "0%";
+                    progressBar.textContent = "0%";
+                    return;
+                }
+                progressWrap.style.display = "block";
+                var v = Math.max(0, Math.min(100, Math.round(pct)));
+                progressBar.style.width = v + "%";
+                progressBar.textContent = v + "%";
+            }
+
+            function drawPreview() {
+                if (!sourceImage) {
+                    ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+                    previewCanvas.width = 0;
+                    previewCanvas.height = 0;
+                    previewHint.style.display = "block";
+                    return;
+                }
+
+                previewHint.style.display = "none";
+                var angle = ((currentAngle % 360) + 360) % 360;
+                var w = sourceImage.naturalWidth;
+                var h = sourceImage.naturalHeight;
+
+                var canvasW = (angle === 90 || angle === 270) ? h : w;
+                var canvasH = (angle === 90 || angle === 270) ? w : h;
+
+                previewCanvas.width = canvasW;
+                previewCanvas.height = canvasH;
+                ctx.save();
+                ctx.clearRect(0, 0, canvasW, canvasH);
+                ctx.translate(canvasW / 2, canvasH / 2);
+                ctx.rotate(angle * Math.PI / 180);
+                ctx.drawImage(sourceImage, -w / 2, -h / 2);
+                ctx.restore();
+            }
+
+            function canvasToBlob(canvas) {
+                return new Promise(function (resolve) {
+                    canvas.toBlob(function (b) { resolve(b); }, "image/png");
+                });
+            }
+
+            async function runOcrOnCanvas() {
+                if (!sourceImage) return;
+
+                setBusy(true);
+                setStatus("Initializing OCR...");
+                setProgress(0);
+                downloadDocx.disabled = true;
+
+                try {
+                    var blob = await canvasToBlob(previewCanvas);
+                    var langs = "ukr+eng";
+
+                    var result = await Tesseract.recognize(blob, langs, {
+                        langPath: "https://tessdata.projectnaptha.com/4.0.0",
+                        logger: function (m) {
+                            if (m && m.progress != null && m.status) {
+                                setStatus(m.status);
+                                setProgress(m.progress * 100);
+                            }
+                        }
+                    });
+
+                    ocrText.value = (result && result.data && result.data.text) ? result.data.text : "";
+                    setStatus("OCR complete.");
+                    setProgress(null);
+                    downloadDocx.disabled = !(ocrText.value && ocrText.value.trim());
+                } catch (e) {
+                    console.error(e);
+                    setProgress(null);
+                    setStatus("OCR failed. Try rotating/cropping the image, or check your network connection.");
+                } finally {
+                    setBusy(false);
+                }
+            }
+
+            function sanitizeFilename(name) {
+                return (name || "converted")
+                    .replace(/\.[^/.]+$/, "")
+                    .replace(/[^\w\-]+/g, "_")
+                    .replace(/_+/g, "_")
+                    .replace(/^_+|_+$/g, "");
+            }
+
+            // docx UMD API differs across versions; build with a single Document constructor.
+            async function downloadAsDocxCompat() {
+                var textToUse = (ocrText.value || "");
+                if (!textToUse.trim()) return;
+                setBusy(true);
+                setStatus("Building Word document...");
+                try {
+                    var docxLib = window.docx;
+                    var sectionChildren = [];
+                    sectionChildren.push(new docxLib.Paragraph({
+                        children: [new docxLib.TextRun({ text: "Picture to Word (OCR)", bold: true, size: 28 })]
+                    }));
+                    sectionChildren.push(new docxLib.Paragraph({ text: "" }));
+
+                    if (includeImage.checked) {
+                        var pngBlob2 = await canvasToBlob(previewCanvas);
+                        var imgBuffer2 = await pngBlob2.arrayBuffer();
+                        var imgWidth = 600;
+                        var imgHeight = previewCanvas.width ? Math.round(imgWidth * (previewCanvas.height / previewCanvas.width)) : 400;
+                        var img2 = new docxLib.ImageRun({
+                            data: imgBuffer2,
+                            transformation: { width: imgWidth, height: imgHeight }
+                        });
+                        sectionChildren.push(new docxLib.Paragraph({ children: [img2] }));
+                        sectionChildren.push(new docxLib.Paragraph({ text: "" }));
+                    }
+
+                    var lines = (textToUse || "").replace(/\r\n/g, "\n").split("\n");
+                    for (var i = 0; i < lines.length; i++) {
+                        var line = (lines[i] || "").replace(/\s+$/g, "");
+                        sectionChildren.push(new docxLib.Paragraph({ text: line }));
+                    }
+
+                    var doc = new docxLib.Document({
+                        sections: [{
+                            properties: {},
+                            children: sectionChildren
+                        }]
+                    });
+
+                    var blob = await docxLib.Packer.toBlob(doc);
+                    var a = document.createElement("a");
+                    var filenameBase = sanitizeFilename((fileInput.files[0] && fileInput.files[0].name) ? fileInput.files[0].name : "converted");
+                    a.download = filenameBase + ".docx";
+                    a.href = URL.createObjectURL(blob);
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(a.href);
+                    setStatus("Download started.");
+                } catch (e) {
+                    console.error(e);
+                    setStatus("Failed to build .docx. Please try again.");
+                } finally {
+                    setBusy(false);
+                }
+            }
+
+            fileInput.addEventListener("change", function () {
+                ocrText.value = "";
+                downloadDocx.disabled = true;
+                currentAngle = 0;
+
+                var file = fileInput.files && fileInput.files[0];
+                if (!file) {
+                    sourceImage = null;
+                    drawPreview();
+                    setBusy(false);
+                    return;
+                }
+
+                var img = new Image();
+                img.onload = function () {
+                    sourceImage = img;
+                    drawPreview();
+                    rotateLeft.disabled = false;
+                    rotateRight.disabled = false;
+                    runOcr.disabled = false;
+                    setStatus("");
+                };
+                img.onerror = function () {
+                    sourceImage = null;
+                    drawPreview();
+                    setStatus("Could not load the selected image.");
+                };
+                img.src = URL.createObjectURL(file);
+            });
+
+            ocrText.addEventListener("input", function () {
+                downloadDocx.disabled = !(ocrText.value && ocrText.value.trim());
+            });
+
+            rotateLeft.addEventListener("click", function () {
+                if (!sourceImage) return;
+                currentAngle -= 90;
+                drawPreview();
+            });
+
+            rotateRight.addEventListener("click", function () {
+                if (!sourceImage) return;
+                currentAngle += 90;
+                drawPreview();
+            });
+
+            runOcr.addEventListener("click", function () {
+                runOcrOnCanvas();
+            });
+
+            downloadDocx.addEventListener("click", function () {
+                downloadAsDocxCompat();
+            });
+
+            setBusy(false);
+            drawPreview();
+        })();
+    </script>
+}
+
