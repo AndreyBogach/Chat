@@ -1,4 +1,4 @@
-﻿using System.Web;
+using System.Web;
 using System.Web.Mvc;
 using Chat.DAL.Models;
 using Chat.DAL.Repositories.Interfaces;
@@ -18,6 +18,11 @@ namespace Chat.Web.Controllers
             var user = GetUser;
             var model = new SettingsViewModel { Id = user.Id, Name = user.Name, Avatar = user.Avatar };
             return View(model);
+        }
+
+        public ActionResult PictureToWord()
+        {
+            return View();
         }
 
         [HttpPost]
